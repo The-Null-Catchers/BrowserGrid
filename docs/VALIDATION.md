@@ -129,3 +129,19 @@ All six jobs passed in [CI run 37348612949](https://github.com/The-Null-Catchers
 The first dashboard run revealed gzip buffering in the Next.js SSE proxy: an HTTP 200 event stream delivered no live records. Event responses now carry `Cache-Control: no-store, no-transform`; actual browser acceptance requires no content encoding, sees logs while the execution is LIVE, and then observes completion without reloading. A local API regression checks terminal event replay and proxy headers.
 
 The final UI run additionally verifies cleaned ANSI escape sequences in failure text, the truthful no-results state after cancellation, modal keyboard containment/Escape/focus restoration, logout/login state cleanup, signed PNG download and tenant isolation. Four screenshots in `docs/screenshots/` come from this CI execution and were visually inspected. They contain disposable fixture accounts and genuine execution outcomes; they are not seeded historical results. Accessibility scans, visual baselines, rich media/network inspectors and remaining production requirements are still open.
+
+## Responsive defect walkthrough — 2026-12-17
+
+`infra/dashboard-tests/responsive-defect.spec.cjs` is the portfolio walkthrough from a failing run to its cause and evidence. It runs in the `isolated-browser-e2e` job against the real Compose stack.
+
+1. **Defect.** The fixture app serves `/responsive`, a checkout page whose order table and actions have a fixed 760 px width, and `/responsive?layout=fluid`, the corrected layout. The page logs its layout and viewport width to the console and fetches `/api/data`, so console and network evidence always exist.
+2. **Failing matrix run.** The test signs up through the dashboard, selects the Desktop (1440 × 900) and Mobile (390 × 844) viewports in the run dialog, and runs `checkout fits the viewport` in Chromium. The desktop job passes. The mobile job fails with `RESPONSIVE_DEFECT: page overflows the viewport horizontally`. The Tests tab labels each result with its browser and viewport, and log lines carry the same label when a run has more than one job.
+3. **Evidence for the failing job.** Through the API and the Screenshots tab (filtered to the mobile job), the test checks the screenshot (390 px wide), the Playwright trace (ZIP), `console.json` (contains `layout=fixed width=390`) and `network.json` (contains `/api/data`).
+4. **Isolation.** A user in a different workspace gets 404 for the run, its artifact list and each of the four artifacts.
+5. **Fix and rerun.** The same matrix against `?layout=fluid` passes on both viewports.
+
+The test writes `responsive-evidence.json` with the merge and head commit, CI run, run and job IDs, browser and Playwright versions, runtime image, worker version and artifact names. It also saves the failing job's screenshot, trace, console and network files next to dashboard screenshots of the failing and fixed runs. All of these are in the `dashboard-evidence` artifact under `results/`.
+
+To open the trace, use Playwright 1.58.2: `npx playwright@1.58.2 show-trace responsive-mobile-trace.zip`, or load the file at https://trace.playwright.dev.
+
+The mobile viewport uses touch input without Chromium mobile emulation (`mobile: false`). With mobile emulation, Chromium zooms out to fit the 760 px content, so the layout viewport widens and the overflow is not visible to the assertion.

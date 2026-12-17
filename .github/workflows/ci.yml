@@ -75,7 +75,7 @@ jobs:
   isolated-browser-e2e:
     # Playwright 1.58.2 supports this image; ubuntu-latest moved to 26.04.
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -92,6 +92,9 @@ jobs:
           BG_E2E_COMMIT: ${{ github.sha }}
           BG_E2E_REPOSITORY: https://github.com/${{ github.repository }}
       - run: node runtimes/node_modules/playwright/cli.js test --config infra/dashboard-tests/playwright.config.cjs
+        env:
+          BG_E2E_COMMIT: ${{ github.sha }}
+          BG_E2E_HEAD_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
       - run: python infra/scripts/network_e2e.py --disposable-stack
       - run: python infra/scripts/recovery_e2e.py --disposable-stack
       - if: always()
