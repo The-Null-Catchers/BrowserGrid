@@ -24,9 +24,9 @@ This roadmap applies to this repository and follows the shared Null Catchers por
 
 The [validation record](docs/VALIDATION.md) documents runs on Chromium, Firefox, and WebKit.
 
-1. [ ] Run a project-owned fixture that fails at a chosen browser and viewport size. Check that its name and failure match in the logs and UI.
-2. [ ] Show the screenshot, trace, console output, and network log from that run. Verify that another workspace cannot access them.
-3. [ ] Record the commit SHA, browser version, run ID, and trace viewing instructions.
+1. [x] Run a project-owned fixture that fails at a chosen browser and viewport size. Check that its name and failure match in the logs and UI. *(The `/responsive` checkout fixture fails only at Mobile 390 × 844 in Chromium with `RESPONSIVE_DEFECT`; the Tests tab and log lines carry the browser and viewport label. See the [walkthrough](docs/VALIDATION.md#responsive-defect-walkthrough--2026-12-17), added in PR #60.)*
+2. [x] Show the screenshot, trace, console output, and network log from that run. Verify that another workspace cannot access them. *(The test opens all four for the failing job, and a member of another workspace gets 404 for the run, its artifact list and each artifact download.)*
+3. [x] Record the commit SHA, browser version, run ID, and trace viewing instructions. *([CI run 50045918432](https://github.com/The-Null-Catchers/BrowserGrid/actions/runs/50045918432) on `main` at `ba3edd3021b0472b65c454fda0eef505aabc91db`: Chromium 145.0.7632.6, Playwright 1.58.2, runtime image `browsergrid-runtime:1.58.2`. `responsive-evidence.json` in the `dashboard-evidence` artifact records the run and job IDs; trace instructions are in the [walkthrough](docs/VALIDATION.md#responsive-defect-walkthrough--2026-12-17).)*
 
 ## Portfolio acceptance checklist
 
