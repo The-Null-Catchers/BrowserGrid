@@ -133,8 +133,21 @@ The real E2E script creates an account, workspace and project, runs the actual b
 
 The real Docker execution gate passed. Broader dashboard, quality and production requirements remain open; the roadmap separates verified paths from remaining work. Do not expose this early implementation to hostile users.
 
+### What the tests cover and their limits
+
+| Check | Runs in CI | Covers |
+| --- | --- | --- |
+| `make test` | yes | API, tenancy, queue claims and leases (SQLite and PostgreSQL), bundle validation, executor, security, retention, watchdog |
+| `make test-runtime` | yes | The pinned Playwright runtime, generated config and report parsing |
+| `infra/scripts/e2e.py` | yes | Real Chromium/Firefox/WebKit matrix, uploaded ZIP, artifacts, an assertion failure and cancellation |
+| `network_e2e.py`, `recovery_e2e.py` | yes | Sandbox network isolation probes; a worker killed mid-run (`WORKER_LOST`) and the watchdog timeout |
+| `infra/dashboard-tests/` | yes | The dashboard in real Chromium: live run, failure details, downloads, mobile cancellation, cross-workspace denial |
+
+Limits: a rootful Docker host is required; lost jobs are not retried automatically; isolation is checked by limited probes, not an external security review; visual baselines, GitHub checks and full accessibility coverage are not built yet. The [case study](docs/CASE_STUDY.md) explains the queue and sandbox design and the worker-loss recovery.
+
 ## Further reading
 
+- [Engineering case study](docs/CASE_STUDY.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Security](docs/SECURITY.md)
 - [Deployment](docs/DEPLOYMENT.md)
